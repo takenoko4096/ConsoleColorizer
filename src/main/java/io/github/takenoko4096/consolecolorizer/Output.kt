@@ -1,6 +1,10 @@
 package io.github.takenoko4096.consolecolorizer
 
+import java.io.FileDescriptor
+import java.io.FileOutputStream
 import java.io.PrintStream
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets
 import java.util.Objects
 
 abstract class AbstractNode<T> protected constructor(protected val value: T) {
@@ -57,7 +61,7 @@ class ResetEscapeSequenceNode internal constructor() : AbstractNode<Unit>(Unit) 
     }
 }
 
-open class SectionNode private constructor(
+open class SectionNode protected constructor(
     modifiers: List<AbstractNode<*>>,
     private var isAdventure: Boolean
 ) : AbstractNode<Unit>(Unit) {
@@ -195,28 +199,36 @@ open class SectionNode private constructor(
     fun darkGray() = if (isAdventure) Color.Adventure.DARK_GRAY.color else throw IllegalStateException("please use adventure() beforehand")
 
     fun rgb(r: Int, g: Int, b: Int) = Color.from(r, g, b)
-
-    companion object {
-        fun rootSection(): SectionNode {
-            return SectionNode(listOf(), isAdventure = false)
-        }
-    }
 }
 
-typealias SectionBasedOutputBuilder = SectionNode.() -> Unit
+class RootSection : SectionNode(listOf(), isAdventure = false) {
+
+}
+
+typealias SectionBasedOutputBuilder = RootSection.() -> Unit
 
 class SectionBasedOutput internal constructor(
     private val callback: SectionBasedOutputBuilder,
     private val printStream: PrintStream
 ) {
     fun build(): String {
-        val section = SectionNode.rootSection()
+        val section = RootSection()
         section.callback()
         return ResetEscapeSequenceNode.buildThenSuffixReset(section)
     }
 
     fun println() {
         printStream.println(build())
+    }
+}
+
+fun fixGarbledStdout() {
+    if (System.out.charset() == Charset.forName("windows-31j")) {
+        System.setOut(PrintStream(
+            FileOutputStream(FileDescriptor.out),
+            true,
+            StandardCharsets.UTF_8
+        ))
     }
 }
 

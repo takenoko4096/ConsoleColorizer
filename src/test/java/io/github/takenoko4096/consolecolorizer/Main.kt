@@ -1,8 +1,8 @@
 package io.github.takenoko4096.consolecolorizer
 
-import java.nio.charset.Charset
-
 fun main() {
+    fixGarbledStdout()
+
     output {
         adventure()
         red().toTextColor()
@@ -14,6 +14,4 @@ fun main() {
         }
         text("' は無効です")
     }.println()
-
-    println(Charset.defaultCharset())
 }
