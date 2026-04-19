@@ -230,6 +230,14 @@ fun fixGarbledStdout() {
             StandardCharsets.UTF_8
         ))
     }
+
+    if (System.err.charset() == Charset.forName("windows-31j")) {
+        System.setErr(PrintStream(
+            FileOutputStream(FileDescriptor.err),
+            true,
+            StandardCharsets.UTF_8
+        ))
+    }
 }
 
 fun output(printStream: PrintStream = System.out, outputBuilder: SectionBasedOutputBuilder): SectionBasedOutput {
