@@ -1,9 +1,13 @@
 plugins {
-    kotlin("jvm") version "1.9.23"
-}
+    java
+    `java-library`
 
-group = "io.github.takenoko4096"
-version = "1.0-SNAPSHOT"
+    signing
+    id("com.vanniktech.maven.publish") version "0.37.0"
+
+    kotlin("jvm") version "2.4.21"
+    id("org.jetbrains.dokka") version "2.2.0"
+}
 
 repositories {
     mavenCentral()
@@ -11,14 +15,75 @@ repositories {
 
 dependencies {
     compileOnly("org.jspecify:jspecify:1.0.0")
-}
 
-kotlin {
-    jvmToolchain(21)
+    testImplementation(platform("org.junit:junit-bom:5.10.0"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks {
     withType<JavaCompile> {
         options.encoding = Charsets.UTF_8.name()
+    }
+
+    javadoc {
+        title = "${project.name} ${project.version}"
+        destinationDir = projectDir.resolve("docs/java/$version")
+        options {
+            encoding = Charsets.UTF_8.name()
+            (this as StandardJavadocDocletOptions).charSet = Charsets.UTF_8.name()
+        }
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+
+    dokka {
+        dokkaPublications {
+            html {
+                moduleName = project.name
+                moduleVersion = "$version"
+                outputDirectory = layout.projectDirectory.dir("docs/kotlin/$version")
+            }
+        }
+    }
+}
+
+signing {
+    useGpgCmd()
+}
+
+val gitHubUserName = "${property("github-user-name")}"
+
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+
+    pom {
+        name = project.name
+        description = project.description
+        url = "https://github.com/$gitHubUserName/${project.name}"
+
+        licenses {
+            license {
+                name = "The Apache License, Version 2.0"
+                url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+            }
+        }
+
+        developers {
+            developer {
+                id = gitHubUserName
+                name = gitHubUserName
+                url = "https://github.com/$gitHubUserName/"
+            }
+        }
+
+        scm {
+            connection = "scm:git:git://github.com/$gitHubUserName/${project.name}.git"
+            developerConnection = "scm:git:ssh://github.com/$gitHubUserName/${project.name}.git"
+            url = "https://github.com/$gitHubUserName/${project.name}/"
+        }
     }
 }

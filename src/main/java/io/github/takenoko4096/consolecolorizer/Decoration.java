@@ -24,7 +24,7 @@ public enum Decoration {
         this.escapeSequence = escapeSequence;
     }
 
-    String getEscapeSequence() {
+    public String getEscapeSequence() {
         return escapeSequence;
     }
 }

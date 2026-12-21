@@ -1,15 +1,27 @@
 package io.github.takenoko4096.consolecolorizer;
 
+import io.github.takenoko4096.consolecolorizer.section.SectionElement;
+
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+
 public class Main {
-    public static void main(String[] args) {
+    static void main() {
+        System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
+        System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
+
         System.out.println(
-            Output.text("いい感じの").textColor(Color.Adventure.GREEN)
+            Colorable.of("いい感じの")
                 .append(
-                    Output.text("例").decorate(Decoration.BOLD).textColor(Color.Adventure.DARK_GREEN)
+                    Colorable.of("例")
+                        .decorate(Decoration.BOLD)
+                        .textColor(Color.Adventure.DARK_GREEN)
                 )
                 .append(
-                    Output.text("が思いつかないんだよね")
+                    Colorable.of("が思いつかないんだよね")
+                        .textColor(Color.Adventure.AQUA)
                 )
+                .append(Colorable.of("foo"))
                 .build()
         );
     }

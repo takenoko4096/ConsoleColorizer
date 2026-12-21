@@ -40,10 +40,10 @@ DSL記法
 `section {}` で装飾環境の切り取りを行う
 
 ```kotlin
-import com.gmail.takenokoii78.consolecolorizer.output
+import com.gmail.takenokoii78.consolecolorizer.colorable
 
 fun main() {
-    output {
+    colorable {
         adventure()
         red().toTextColor()
         text("TypeError: 型名 '")

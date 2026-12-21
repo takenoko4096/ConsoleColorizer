@@ -10,11 +10,11 @@ public class Color {
         this.escapeSequence = escapeSequence;
     }
 
-    protected String textEscapeSequence() {
+    public String getTextEscapeSequence() {
         return escapeSequence.replace('X', '3');
     }
 
-    protected String backgroundEscapeSequence() {
+    public String getBackgroundEscapeSequence() {
         return escapeSequence.replace('X', '4');
     }
 

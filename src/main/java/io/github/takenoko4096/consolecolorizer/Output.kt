@@ -31,13 +31,13 @@ class TextNode internal constructor(text: String) : AbstractNode<String>(text) {
 
 class TextColorNode internal constructor(color: Color) : AbstractNode<Color>(color) {
     override fun build(): String {
-        return value.textEscapeSequence()
+        return value.getTextEscapeSequence()
     }
 }
 
 class BackgroundColorNode internal constructor(color: Color) : AbstractNode<Color>(color) {
     override fun build(): String {
-        return value.backgroundEscapeSequence()
+        return value.getBackgroundEscapeSequence()
     }
 }
 
@@ -201,9 +201,7 @@ open class SectionNode protected constructor(
     fun rgb(r: Int, g: Int, b: Int) = Color.from(r, g, b)
 }
 
-class RootSection : SectionNode(listOf(), isAdventure = false) {
-
-}
+class RootSection : SectionNode(listOf(), isAdventure = false)
 
 typealias SectionBasedOutputBuilder = RootSection.() -> Unit
 
