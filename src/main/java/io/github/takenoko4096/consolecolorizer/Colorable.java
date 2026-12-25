@@ -1,127 +1,187 @@
 package io.github.takenoko4096.consolecolorizer;
 
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Consumer;
 
-@NullMarked
 public class Colorable {
-    private final String text;
+    @Nullable
+    private IColor foreground = null;
 
     @Nullable
-    private Color textColor;
+    private IColor background = null;
 
     @Nullable
-    private Color backgroundColor;
+    private Thickness thickness = null;
 
-    private final Set<Decoration> decorations = new HashSet<>();
+    @Nullable
+    private Brink brink = null;
 
-    private final List<Colorable> children = new ArrayList<>();
+    private final Set<Decoration> decorations = EnumSet.noneOf(Decoration.class);
 
-    private Colorable(String text) {
-        this.text = text;
+    @Nullable
+    private final Colorable parent;
+
+    private final StringBuilder raw;
+
+    private final StringBuilder full;
+
+    private Colorable(@Nullable Colorable parent, StringBuilder raw, StringBuilder full) {
+        this.parent = parent;
+        this.raw = raw;
+        this.full = full;
     }
 
-    public Colorable(Colorable colorable) {
-        this(colorable.text);
-        textColor = colorable.textColor == null ? textColor : colorable.textColor;
-        backgroundColor = colorable.backgroundColor == null ? backgroundColor : colorable.backgroundColor;
-        decorations.addAll(colorable.decorations);
-        decorations.addAll(colorable.decorations);
-        children.addAll(colorable.children);
-    }
-
-    private String getModifier() {
-        final StringBuilder sb = new StringBuilder();
-
-        if (textColor != null) {
-            sb.append(textColor.getTextEscapeSequence());
+    public @Nullable IColor getForeground(boolean inContext) {
+        if (!inContext && foreground == null && parent != null) {
+            return parent.getForeground(false);
         }
 
-        if (backgroundColor != null) {
-            sb.append(backgroundColor.getBackgroundEscapeSequence());
+        return foreground;
+    }
+
+    public void setForeground(@Nullable IColor color) {
+        this.foreground = color;
+        if (color == null) {
+            full.append(Color.CANCEL_TEXT_COLOR);
+        }
+        else {
+            full.append(color.getForegroundCode());
+        }
+    }
+
+    public @Nullable IColor getBackground(boolean inContext) {
+        if (!inContext && background == null && parent != null) {
+            return parent.getBackground(false);
         }
 
-        decorations.forEach(decoration -> sb.append(decoration.getEscapeSequence()));
-
-        return sb.toString();
+        return background;
     }
 
-    public Colorable textColor(Color color) {
-        textColor = color;
-        return this;
+    public void setBackground(@Nullable IColor color) {
+        this.background = color;
+        if (color == null) {
+            full.append(Color.CANCEL_BACKGROUND_COLOR);
+        }
+        else {
+            full.append(color.getBackgroundCode());
+        }
     }
 
-    public Colorable backgroundColor(Color color) {
-        backgroundColor = color;
-        return this;
+    public @Nullable Thickness getThickness(boolean inContext) {
+        if (!inContext && thickness == null && parent != null) {
+            return parent.getThickness(false);
+        }
+
+        return thickness;
     }
 
-    public Colorable textColor(Color.Ansi color) {
-        textColor = color.getColor();
-        return this;
+    public void setThickness(@Nullable Thickness thickness) {
+        this.thickness = thickness;
+        if (thickness == null) {
+            full.append(Thickness.CANCEL);
+        }
+        else {
+            full.append(thickness.getCode());
+        }
     }
 
-    public Colorable backgroundColor(Color.Ansi color) {
-        backgroundColor = color.getColor();
-        return this;
+    public @Nullable Brink getBrink(boolean inContext) {
+        if (!inContext && brink == null && parent != null) {
+            return parent.getBrink(false);
+        }
+
+        return brink;
     }
 
-    public Colorable textColor(Color.Adventure color) {
-        textColor = color.getColor();
-        return this;
+    public void setBrink(@Nullable Brink brink) {
+        this.brink = brink;
+        if (brink == null) {
+            full.append(Brink.CANCEL);
+        }
+        else {
+            full.append(brink.getCode());
+        }
     }
 
-    public Colorable backgroundColor(Color.Adventure color) {
-        backgroundColor = color.getColor();
-        return this;
+    public Set<Decoration> getDecorations(boolean inContext) {
+        final Set<Decoration> result = EnumSet.noneOf(Decoration.class);
+
+        result.addAll(decorations);
+
+        if (!inContext && parent != null) {
+            result.addAll(parent.getDecorations(false));
+        }
+
+        return result;
     }
 
-    public Colorable decorate(Decoration decoration) {
-        decorations.add(decoration);
-        return this;
+    public boolean getDecoration(Decoration decoration, boolean inContext) {
+        return decorations.contains(decoration)
+            || (!inContext && parent != null && parent.getDecoration(decoration, false));
     }
 
-    public Colorable append(Colorable other) {
-        children.add(new Colorable(other));
-        return this;
+    public void setDecoration(Decoration decoration, boolean flag) {
+        if (flag) {
+            decorations.add(decoration);
+            full.append(decoration.getApplier());
+        }
+        else {
+            decorations.remove(decoration);
+            full.append(decoration.getCanceler());
+        }
     }
 
-    public Colorable appendNewLine() {
-        return append(Colorable.of("\n"));
+    public void text(String text) {
+        raw.append(text);
+        full.append(text);
     }
 
-    public String build() {
-        final StringBuilder sb = new StringBuilder();
+    public void block(Consumer<Colorable> callback) {
+        final Colorable colorable = new Colorable(this, raw, full);
 
-        final String modifier = getModifier();
+        callback.accept(colorable);
 
-        sb.append(modifier).append(text);
+        if (foreground != colorable.foreground) {
+            setForeground(foreground);
+        }
 
-        children.stream()
-            .map(Colorable::build)
-            .forEach(string -> {
-                sb.append(string);
-                sb.append(END).append(modifier);
-            });
+        if (background != colorable.background) {
+            setBackground(background);
+        }
 
-        sb.append(END);
+        if (thickness != colorable.thickness) {
+            setThickness(thickness);
+        }
 
-        return sb.toString();
+        if (brink != colorable.brink) {
+            setBrink(brink);
+        }
+
+        for (final Decoration decoration : Decoration.values()) {
+            if (decorations.contains(decoration) != colorable.decorations.contains(decoration)) {
+                setDecoration(decoration, decorations.contains(decoration));
+            }
+        }
+    }
+
+    public String getRawString() {
+        return raw.toString();
+    }
+
+    public String getFullString() {
+        return full.toString() + END;
+    }
+
+    @Override
+    public String toString() {
+        return getFullString();
     }
 
     private static final String END = "\u001b[00m";
 
-    public static Colorable of(String text) {
-        return new Colorable(text);
-    }
-
-    public static Colorable of(char x) {
-        return new Colorable(String.valueOf(x));
-    }
-
     public static Colorable empty() {
-        return of("");
+        return new Colorable(null, new StringBuilder(), new StringBuilder());
     }
 }

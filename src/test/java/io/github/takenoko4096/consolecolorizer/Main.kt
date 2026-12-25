@@ -1,17 +1,19 @@
 package io.github.takenoko4096.consolecolorizer
 
 fun main() {
-    fixGarbledStdout()
-
-    output {
-        adventure()
-        red().toTextColor()
-        text("TypeError: 型名 '")
-        section {
-            gold().toTextColor()
-            underlined()
-            text("hoge")
+    val c = colorable {
+        foreground = NamedColor.BLUE
+        text("foo")
+        section(inverted = true) {
+            foreground = NamedColor.RED
+            strikethrough = true
+            thickness = Thickness.BOLD
+            italic = true
+            text("bar")
         }
-        text("' は無効です")
-    }.println()
+        text("baz")
+    }
+
+    println(c.rawString)
+    println(c)
 }

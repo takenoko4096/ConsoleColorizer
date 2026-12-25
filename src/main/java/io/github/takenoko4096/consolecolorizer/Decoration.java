@@ -4,27 +4,30 @@ import org.jspecify.annotations.NullMarked;
 
 @NullMarked
 public enum Decoration {
-    BOLD("\u001b[1m"),
+    ITALIC("\u001b[3m", "\u001b[23m"),
 
-    FINE("\u001b[2m"),
+    UNDERLINED("\u001b[4m", "\u001b[24m"),
 
-    ITALIC("\u001b[3m"),
+    HIDDEN("\u001b[8m", "\u001b[28m"),
 
-    UNDERLINED("\u001b[4m"),
+    INVERTED("\u001b[7m", "\u001b[27m"),
 
-    BRINK("\u001b[5m"),
+    STRIKETHROUGH("\u001b[9m", "\u001b[29m");
 
-    FAST_BRINK("\u001b[6m"),
+    private final String applier;
 
-    HIDDEN("\u001b[8m");
+    private final String canceler;
 
-    private final String escapeSequence;
-
-    Decoration(String escapeSequence) {
-        this.escapeSequence = escapeSequence;
+    Decoration(String applier, String canceler) {
+        this.applier = applier;
+        this.canceler = canceler;
     }
 
-    public String getEscapeSequence() {
-        return escapeSequence;
+    public String getApplier() {
+        return applier;
+    }
+
+    public String getCanceler() {
+        return canceler;
     }
 }

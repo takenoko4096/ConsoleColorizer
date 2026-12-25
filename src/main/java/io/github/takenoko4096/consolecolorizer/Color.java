@@ -3,88 +3,63 @@ package io.github.takenoko4096.consolecolorizer;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-public class Color {
-    private final String escapeSequence;
+public final class Color implements IColor {
+    private final int red;
 
-    private Color(String escapeSequence) {
-        this.escapeSequence = escapeSequence;
+    private final int green;
+
+    private final int blue;
+
+    private Color(int red, int green, int blue) {
+        this.red = red;
+        this.green = green;
+        this.blue = blue;
     }
 
-    public String getTextEscapeSequence() {
-        return escapeSequence.replace('X', '3');
+    @Override
+    public int getRed() {
+        return red;
     }
 
-    public String getBackgroundEscapeSequence() {
-        return escapeSequence.replace('X', '4');
+    @Override
+    public int getGreen() {
+        return green;
     }
 
-    public static Color from(int color) {
-        final String INT = "\u001b[X8;5;Nm";
-        return new Color(INT.replace("N", String.valueOf(color)));
+    @Override
+    public int getBlue() {
+        return blue;
     }
 
-    public static Color from(int red, int green, int blue) {
-        final String RGB = "\u001b[X8;2;R;G;Bm";
-        return new Color(RGB
+    @Override
+    public String getForegroundCode() {
+        return TEMPLATE
             .replace("R", String.valueOf(red))
             .replace("G", String.valueOf(green))
             .replace("B", String.valueOf(blue))
-        );
+            .replace('X', '3');
     }
 
-    public enum Ansi {
-        BLACK(0),
-        RED(1),
-        GREEN(2),
-        YELLOW(3),
-        PURPLE(4),
-        PINK(5),
-        BLUE(6),
-        WHITE(7);
-
-        private final Color color;
-
-        Ansi(int i) {
-            this.color = new Color(TEMPLATE.replace("N", String.valueOf(i)));
-        }
-
-        Color getColor() {
-            return color;
-        }
-
-        private static final String TEMPLATE = "\u001b[00;XNm";
+    @Override
+    public String getBackgroundCode() {
+        return TEMPLATE
+            .replace("R", String.valueOf(red))
+            .replace("G", String.valueOf(green))
+            .replace("B", String.valueOf(blue))
+            .replace('X', '4');
     }
 
-    public enum Adventure {
-        BLACK(0x000000),
-        DARK_BLUE(0x0000aa),
-        DARK_GREEN(0x00aa00),
-        DARK_AQUA(0x00aaaa),
-        DARK_RED(0xaa0000),
-        DARK_PURPLE(0xaa00aa),
-        GOLD(0xffaa00),
-        GRAY(0xaaaaaa),
-        DARK_GRAY(0x555555),
-        BLUE(0x5555ff),
-        GREEN(0x55ff55),
-        AQUA(0x55ffff),
-        RED(0xff5555),
-        LIGHT_PURPLE(0xff55ff),
-        YELLOW(0xffff55),
-        WHITE(0xffffff);
-
-        private final Color color;
-
-        Adventure(int color) {
-            this.color = Color.from(
-                (color >> 16) & 0xff,
-                (color >> 8) & 0xff,
-                color & 0xff
-            );
-        }
-
-        public Color getColor() {
-            return color;
-        }
+    public static Color from(int rgb) {
+        return new Color((rgb >> 16) & 0xff, (rgb >> 8) & 0xff, rgb & 0xff);
     }
+
+    public static Color from(int red, int green, int blue) {
+        return new Color(red, green, blue);
+    }
+
+    private static final String TEMPLATE = "\u001b[X8;2;R;G;Bm";
+
+    public static final String CANCEL_TEXT_COLOR = "\u001b[39m";
+
+    public static final String CANCEL_BACKGROUND_COLOR = "\u001b[49m";
 }
