@@ -1,6 +1,6 @@
 package io.github.takenoko4096.consolecolorizer;
 
-public enum Thickness {
+public enum Thickness implements Noneable<Thickness> {
     BOLD("\u001b[1m"),
     FAINT("\u001b[2m");
 

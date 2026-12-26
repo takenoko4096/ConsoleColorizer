@@ -7,20 +7,6 @@ public class Main {
     static void main() {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
         System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
-
-        System.out.println(
-            Component.of("いい感じの")
-                .append(
-                    Component.of("例")
-                        .decorate(Decoration.ITALIC)
-                        .foreground(NamedColor.DARK_GREEN)
-                )
-                .append(
-                    Component.of("が思いつかないんだよね")
-                        .foreground(NamedColor.AQUA)
-                )
-                .append(Component.of("foo"))
-                .build()
-        );
+        System.out.println("Hello World!");
     }
 }

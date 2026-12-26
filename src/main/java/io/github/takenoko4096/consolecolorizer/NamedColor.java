@@ -40,6 +40,11 @@ public enum NamedColor implements IColor {
     }
 
     @Override
+    public int getRgb() {
+        return color.getRgb();
+    }
+
+    @Override
     public String getForegroundCode() {
         return color.getForegroundCode();
     }

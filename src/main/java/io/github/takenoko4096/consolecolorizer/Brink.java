@@ -1,6 +1,6 @@
 package io.github.takenoko4096.consolecolorizer;
 
-public enum Brink {
+public enum Brink implements Noneable<Brink> {
     NORMAL("\u001b[5m"),
     FAST("\u001b[6m");
 

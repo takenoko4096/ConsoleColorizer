@@ -33,6 +33,10 @@ public class Colorable {
         this.full = full;
     }
 
+    public Colorable() {
+        this(null, new StringBuilder(), new StringBuilder());
+    }
+
     public @Nullable IColor getForeground(boolean inContext) {
         if (!inContext && foreground == null && parent != null) {
             return parent.getForeground(false);
@@ -170,18 +174,14 @@ public class Colorable {
         return raw.toString();
     }
 
-    public String getFullString() {
-        return full.toString() + END;
+    public String getDecoratedString() {
+        return full + END;
     }
 
     @Override
     public String toString() {
-        return getFullString();
+        return getDecoratedString();
     }
 
     private static final String END = "\u001b[00m";
-
-    public static Colorable empty() {
-        return new Colorable(null, new StringBuilder(), new StringBuilder());
-    }
 }

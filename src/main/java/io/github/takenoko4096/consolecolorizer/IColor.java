@@ -1,11 +1,13 @@
 package io.github.takenoko4096.consolecolorizer;
 
-public interface IColor {
+public sealed interface IColor extends Noneable<IColor> permits Color, NamedColor {
     int getRed();
 
     int getGreen();
 
     int getBlue();
+
+    int getRgb();
 
     String getForegroundCode();
 

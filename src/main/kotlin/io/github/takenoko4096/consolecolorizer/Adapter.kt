@@ -1,6 +1,6 @@
 package io.github.takenoko4096.consolecolorizer
 
-fun colorable(callback: Colorable.() -> Unit) = Colorable.empty().apply(callback)
+fun colorable(callback: Colorable.() -> Unit) = Colorable().apply(callback)
 
 fun Colorable.section(callback: Colorable.() -> Unit) = block(callback)
 
@@ -40,33 +40,11 @@ var Colorable.strikethrough: Boolean
     get() = getDecoration(Decoration.STRIKETHROUGH, false)
     set(strikethrough) = setDecoration(Decoration.STRIKETHROUGH, strikethrough)
 
-private val NULL = object : IColor {
-    override fun getRed(): Int {
-        throw UnsupportedOperationException()
-    }
-
-    override fun getGreen(): Int {
-        throw UnsupportedOperationException()
-    }
-
-    override fun getBlue(): Int {
-        throw UnsupportedOperationException()
-    }
-
-    override fun getForegroundCode(): String {
-        throw UnsupportedOperationException()
-    }
-
-    override fun getBackgroundCode(): String {
-        throw UnsupportedOperationException()
-    }
-}
-
 fun Colorable.section(
-    thickness: Thickness?,
-    brink: Brink?,
-    foreground: IColor? = NULL,
-    background: IColor? = NULL,
+    foreground: Noneable<IColor>? = Noneable.None.COLOR,
+    background: Noneable<IColor>? = Noneable.None.COLOR,
+    thickness: Noneable<Thickness>? = Noneable.None.THICKNESS,
+    brink: Noneable<Brink>? = Noneable.None.BRINK,
     italic: Boolean? = null,
     underlined: Boolean? = null,
     hidden: Boolean? = null,
@@ -74,74 +52,29 @@ fun Colorable.section(
     strikethrough: Boolean? = null,
     callback: Colorable.() -> Unit
 ) = section {
-    if (foreground != NULL) this.foreground = foreground
-    if (background != NULL) this.background = background
-    this.thickness = thickness
-    this.brink = brink
+    if (foreground is IColor?) this.foreground = foreground
+    if (background is IColor?) this.background = background
+    if (thickness is Thickness?) this.thickness = thickness
+    if (brink is Brink?) this.brink = brink
+
     italic?.let { this.italic = it }
     underlined?.let { this.underlined = it }
     hidden?.let { this.hidden = it }
+    inverted?.let { this.inverted = it }
     strikethrough?.let { this.strikethrough = it }
+
     callback()
 }
 
-fun Colorable.section(
-    thickness: Thickness?,
-    foreground: IColor? = NULL,
-    background: IColor? = NULL,
+fun Colorable.text(
+    text: String,
+    foreground: Noneable<IColor>? = Noneable.None.COLOR,
+    background: Noneable<IColor>? = Noneable.None.COLOR,
+    thickness: Noneable<Thickness>? = Noneable.None.THICKNESS,
+    brink: Noneable<Brink>? = Noneable.None.BRINK,
     italic: Boolean? = null,
     underlined: Boolean? = null,
     hidden: Boolean? = null,
     inverted: Boolean? = null,
-    strikethrough: Boolean? = null,
-    callback: Colorable.() -> Unit
-) = section {
-    if (foreground != NULL) this.foreground = foreground
-    if (background != NULL) this.background = background
-    this.thickness = thickness
-    italic?.let { this.italic = it }
-    underlined?.let { this.underlined = it }
-    hidden?.let { this.hidden = it }
-    strikethrough?.let { this.strikethrough = it }
-    callback()
-}
-
-fun Colorable.section(
-    brink: Brink?,
-    foreground: IColor? = NULL,
-    background: IColor? = NULL,
-    italic: Boolean? = null,
-    underlined: Boolean? = null,
-    hidden: Boolean? = null,
-    inverted: Boolean? = null,
-    strikethrough: Boolean? = null,
-    callback: Colorable.() -> Unit
-) = section {
-    if (foreground != NULL) this.foreground = foreground
-    if (background != NULL) this.background = background
-    this.brink = brink
-    italic?.let { this.italic = it }
-    underlined?.let { this.underlined = it }
-    hidden?.let { this.hidden = it }
-    strikethrough?.let { this.strikethrough = it }
-    callback()
-}
-
-fun Colorable.section(
-    foreground: IColor? = NULL,
-    background: IColor? = NULL,
-    italic: Boolean? = null,
-    underlined: Boolean? = null,
-    hidden: Boolean? = null,
-    inverted: Boolean? = null,
-    strikethrough: Boolean? = null,
-    callback: Colorable.() -> Unit
-) = section {
-    if (foreground != NULL) this.foreground = foreground
-    if (background != NULL) this.background = background
-    italic?.let { this.italic = it }
-    underlined?.let { this.underlined = it }
-    hidden?.let { this.hidden = it }
-    strikethrough?.let { this.strikethrough = it }
-    callback()
-}
+    strikethrough: Boolean? = null
+) = section(foreground, background, thickness, brink, italic, underlined, hidden, inverted, strikethrough) { text(text) }

@@ -1,6 +1,9 @@
 package io.github.takenoko4096.consolecolorizer;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
 
 @NullMarked
 public final class Color implements IColor {
@@ -17,6 +20,20 @@ public final class Color implements IColor {
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(red, green, blue);
+    }
+
+    @Override
+    public boolean equals(@Nullable Object obj) {
+        if (!(obj instanceof IColor color)) {
+            return false;
+        }
+
+        return red == color.getRed() && green == color.getGreen() && blue == color.getBlue();
+    }
+
+    @Override
     public int getRed() {
         return red;
     }
@@ -29,6 +46,11 @@ public final class Color implements IColor {
     @Override
     public int getBlue() {
         return blue;
+    }
+
+    @Override
+    public int getRgb() {
+        return red << 16 | green << 8 | blue;
     }
 
     @Override
