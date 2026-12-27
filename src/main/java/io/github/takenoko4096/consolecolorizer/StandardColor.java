@@ -1,6 +1,6 @@
 package io.github.takenoko4096.consolecolorizer;
 
-public enum NamedColor implements IColor {
+public enum StandardColor implements IColor {
     BLACK(0x000000),
     DARK_BLUE(0x0000aa),
     DARK_GREEN(0x00aa00),
@@ -20,7 +20,7 @@ public enum NamedColor implements IColor {
 
     private final Color color;
 
-    NamedColor(int rgb) {
+    StandardColor(int rgb) {
         this.color = Color.from(rgb);
     }
 

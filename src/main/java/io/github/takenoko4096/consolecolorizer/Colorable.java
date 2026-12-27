@@ -3,7 +3,9 @@ package io.github.takenoko4096.consolecolorizer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 public class Colorable {
     @Nullable
@@ -23,18 +25,15 @@ public class Colorable {
     @Nullable
     private final Colorable parent;
 
-    private final StringBuilder raw;
-
     private final StringBuilder full;
 
-    private Colorable(@Nullable Colorable parent, StringBuilder raw, StringBuilder full) {
+    private Colorable(@Nullable Colorable parent, StringBuilder full) {
         this.parent = parent;
-        this.raw = raw;
         this.full = full;
     }
 
     public Colorable() {
-        this(null, new StringBuilder(), new StringBuilder());
+        this(null, new StringBuilder());
     }
 
     public @Nullable IColor getForeground(boolean inContext) {
@@ -48,7 +47,7 @@ public class Colorable {
     public void setForeground(@Nullable IColor color) {
         this.foreground = color;
         if (color == null) {
-            full.append(Color.CANCEL_TEXT_COLOR);
+            full.append(Color.CANCEL_FOREGROUND);
         }
         else {
             full.append(color.getForegroundCode());
@@ -66,7 +65,7 @@ public class Colorable {
     public void setBackground(@Nullable IColor color) {
         this.background = color;
         if (color == null) {
-            full.append(Color.CANCEL_BACKGROUND_COLOR);
+            full.append(Color.CANCEL_BACKGROUND);
         }
         else {
             full.append(color.getBackgroundCode());
@@ -129,21 +128,20 @@ public class Colorable {
     public void setDecoration(Decoration decoration, boolean flag) {
         if (flag) {
             decorations.add(decoration);
-            full.append(decoration.getApplier());
+            full.append(decoration.getApplierCode());
         }
         else {
             decorations.remove(decoration);
-            full.append(decoration.getCanceler());
+            full.append(decoration.getCancelerCode());
         }
     }
 
     public void text(String text) {
-        raw.append(text);
         full.append(text);
     }
 
     public void block(Consumer<Colorable> callback) {
-        final Colorable colorable = new Colorable(this, raw, full);
+        final Colorable colorable = new Colorable(this, full);
 
         callback.accept(colorable);
 
@@ -170,8 +168,28 @@ public class Colorable {
         }
     }
 
+    private String replace(BiFunction<String, String, String> function) {
+        final String regex = "(?<prefix>[\\u001B\\u009B])(?<arg>[\\[\\]()#;?]*(?:(?:(?:;[-a-zA-Z\\d/#&.:=?%@~_]+)*|[a-zA-Z\\d]+(?:;[-a-zA-Z\\d/#&.:=?%@~_]*)*)?\\u0007|(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PR-TZcf-ntqry=><~]))";
+
+        return Pattern.compile(regex)
+            .matcher(getDecoratedString())
+            .replaceAll(result -> {
+                final String prefix = result.group("prefix");
+                final String arg = result.group("arg");
+                return function.apply(prefix, arg);
+            });
+    }
+
     public String getRawString() {
-        return raw.toString();
+        return replace((_, _) -> "");
+    }
+
+    public String getDebugString() {
+        return replace((prefix, arg) -> switch (prefix) {
+            case "\u001b" -> "\\\\u001b";
+            case "\u009b" -> "\\\\u009b";
+            default -> throw new IllegalStateException("NEVER HAPPENS");
+        } + arg);
     }
 
     public String getDecoratedString() {
@@ -183,5 +201,5 @@ public class Colorable {
         return getDecoratedString();
     }
 
-    private static final String END = "\u001b[00m";
+    public static final String END = "\u001b[00m";
 }

@@ -23,11 +23,11 @@ public enum Decoration {
         this.canceler = canceler;
     }
 
-    public String getApplier() {
+    public String getApplierCode() {
         return applier;
     }
 
-    public String getCanceler() {
+    public String getCancelerCode() {
         return canceler;
     }
 }

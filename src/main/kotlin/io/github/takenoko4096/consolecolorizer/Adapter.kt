@@ -40,6 +40,9 @@ var Colorable.strikethrough: Boolean
     get() = getDecoration(Decoration.STRIKETHROUGH, false)
     set(strikethrough) = setDecoration(Decoration.STRIKETHROUGH, strikethrough)
 
+val Colorable.decorations: Set<Decoration>
+    get() = getDecorations(false)
+
 fun Colorable.section(
     foreground: Noneable<IColor>? = Noneable.None.COLOR,
     background: Noneable<IColor>? = Noneable.None.COLOR,

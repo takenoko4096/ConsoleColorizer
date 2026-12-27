@@ -56,7 +56,7 @@ public class Component {
             sb.append(brink.getCode());
         }
 
-        decorations.forEach(decoration -> sb.append(decoration.getApplier()));
+        decorations.forEach(decoration -> sb.append(decoration.getApplierCode()));
 
         return sb.toString();
     }
@@ -82,7 +82,7 @@ public class Component {
     }
 
     public Component appendNewLine() {
-        return append(Component.of("\n"));
+        return append(Component.text("\n"));
     }
 
     public String build() {
@@ -104,17 +104,22 @@ public class Component {
         return sb.toString();
     }
 
-    private static final String END = "\u001b[00m";
-
-    public static Component of(String text) {
-        return new Component(text);
+    @Override
+    public String toString() {
+        return build();
     }
 
-    public static Component of(char x) {
-        return new Component(String.valueOf(x));
-    }
+    public static final String END = "\u001b[00m";
 
     public static Component empty() {
-        return of("");
+        return new Component("");
+    }
+
+    public static Component text(char c) {
+        return new Component(String.valueOf(c));
+    }
+
+    public static Component text(String text) {
+        return new Component(text);
     }
 }

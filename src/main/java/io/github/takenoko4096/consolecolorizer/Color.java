@@ -34,6 +34,11 @@ public final class Color implements IColor {
     }
 
     @Override
+    public String toString() {
+        return getClass().getSimpleName() + String.format("(%d, %d, %d)", red, green, blue);
+    }
+
+    @Override
     public int getRed() {
         return red;
     }
@@ -55,7 +60,7 @@ public final class Color implements IColor {
 
     @Override
     public String getForegroundCode() {
-        return TEMPLATE
+        return TEMPLATE_RGB
             .replace("R", String.valueOf(red))
             .replace("G", String.valueOf(green))
             .replace("B", String.valueOf(blue))
@@ -64,7 +69,7 @@ public final class Color implements IColor {
 
     @Override
     public String getBackgroundCode() {
-        return TEMPLATE
+        return TEMPLATE_RGB
             .replace("R", String.valueOf(red))
             .replace("G", String.valueOf(green))
             .replace("B", String.valueOf(blue))
@@ -79,9 +84,9 @@ public final class Color implements IColor {
         return new Color(red, green, blue);
     }
 
-    private static final String TEMPLATE = "\u001b[X8;2;R;G;Bm";
+    public static final String TEMPLATE_RGB = "\u001b[X8;2;R;G;Bm";
 
-    public static final String CANCEL_TEXT_COLOR = "\u001b[39m";
+    public static final String CANCEL_FOREGROUND = "\u001b[39m";
 
-    public static final String CANCEL_BACKGROUND_COLOR = "\u001b[49m";
+    public static final String CANCEL_BACKGROUND = "\u001b[49m";
 }
